@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>არქიმედეს კანონი</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #e0f4ff;
+    --ocean: #38bdf8;
+    --deep: #0369a1;
+    --foam: #f0fdff;
+    --coral: #fb923c;
+    --gold: #fbbf24;
+    --mint: #6ee7b7;
+    --lavender: #c4b5fd;
+    --rose: #fda4af;
+    --text: #1e3a5f;
+    --light-text: #4a7fa5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans Georgian', sans-serif;
+    background: linear-gradient(135deg, #e0f7ff 0%, #f0f9ff 40%, #fef9ec 100%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Floating bubbles background */
+  .bubbles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(56,189,248,0.15));
+    border: 1.5px solid rgba(56,189,248,0.3);
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) scale(1); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.5; }
+    100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 20px;
+    background: rgba(224, 244, 255, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(56,189,248,0.25);
+    z-index: 100;
+    flex-wrap: wrap;
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--deep);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(56,189,248,0.3);
+    transition: all 0.3s;
+  }
+  nav a:hover {
+    background: var(--ocean);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(56,189,248,0.4);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px 20px 60px;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 6px 20px;
+    border-radius: 30px;
+    margin-bottom: 28px;
+    animation: fadeDown 0.8s ease both;
+  }
+  .hero h1 {
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #0369a1, #38bdf8, #6ee7b7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+    animation: fadeDown 0.9s ease both;
+  }
+  .hero-subtitle {
+    font-size: 1.15rem;
+    color: var(--light-text);
+    max-width: 600px;
+    line-height: 1.7;
+    animation: fadeDown 1s ease both;
+    margin-bottom: 40px;
+  }
+  .hero-year {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+  .portrait-wrap {
+    position: relative;
+    margin: 40px 0 20px;
+    animation: fadeUp 1.1s ease both;
+  }
+  .portrait-ring {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #818cf8, #6ee7b7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 6rem;
+    box-shadow: 0 20px 60px rgba(56,189,248,0.35);
+    animation: spin-slow 20s linear infinite;
+  }
+  @keyframes spin-slow {
+    from { box-shadow: 0 20px 60px rgba(56,189,248,0.35), 0 0 0 0 rgba(129,140,248,0.3); }
+    50%  { box-shadow: 0 20px 60px rgba(110,231,183,0.35), 0 0 0 12px rgba(129,140,248,0.1); }
+    to   { box-shadow: 0 20px 60px rgba(56,189,248,0.35), 0 0 0 0 rgba(129,140,248,0.3); }
+  }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    margin-top: 40px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--light-text); font-size: 0.8rem;
+    animation: bounce 2s ease infinite;
+  }
+  .scroll-hint svg { width: 24px; height: 24px; stroke: var(--ocean); }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+  /* SECTIONS */
+  section {
+    position: relative; z-index: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 60px 24px;
+  }
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ocean);
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 32px;
+    line-height: 1.2;
+  }
+
+  /* CARDS */
+  .card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(56,189,248,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(56,189,248,0.18);
+  }
+  .card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+  }
+  .card h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 10px;
+  }
+  .card p {
+    font-size: 0.95rem;
+    color: #4a7fa5;
+    line-height: 1.7;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media(max-width: 700px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* FORMULA */
+  .formula-box {
+    background: linear-gradient(135deg, #0369a1 0%, #38bdf8 50%, #6ee7b7 100%);
+    border-radius: 24px;
+    padding: 50px 40px;
+    text-align: center;
+    color: white;
+    margin: 40px 0;
+    box-shadow: 0 20px 60px rgba(3,105,161,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .formula-box::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+    animation: shimmer 4s ease infinite;
+  }
+  @keyframes shimmer { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(180deg)} }
+  .formula-label {
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    font-weight: 700;
+    opacity: 0.8;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .formula-main {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.15);
+    font-style: italic;
+  }
+  .formula-vars {
+    display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .formula-var {
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .formula-var span { display: block; font-size: 1.2rem; font-weight: 900; margin-bottom: 4px; }
+
+  /* INTERACTIVE DEMO */
+  .demo-box {
+    background: rgba(255,255,255,0.8);
+    border-radius: 24px;
+    padding: 36px;
+    box-shadow: 0 8px 40px rgba(56,189,248,0.12);
+    border: 1px solid rgba(56,189,248,0.2);
+  }
+  .demo-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--deep);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .tank {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto 30px;
+    display: block;
+    position: relative;
+  }
+  .tank-svg { width: 100%; }
+  .controls {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    margin-bottom: 24px;
+  }
+  @media(max-width:500px){.controls{grid-template-columns:1fr}}
+  .control-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 8px;
+  }
+  .control-group input[type=range] {
+    width: 100%;
+    accent-color: var(--ocean);
+    cursor: pointer;
+  }
+  .control-group .val {
+    font-size: 0.85rem;
+    color: var(--light-text);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .result-bar {
+    background: linear-gradient(135deg, #f0f9ff, #e0f7ff);
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 14px;
+    padding: 18px 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .result-item { text-align: center; }
+  .result-item .r-label { font-size: 0.75rem; color: var(--light-text); font-weight: 600; }
+  .result-item .r-val {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--deep);
+    margin-top: 2px;
+  }
+  .status-badge {
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    transition: all 0.4s;
+  }
+  .floats { background: linear-gradient(135deg, #6ee7b7, #38bdf8); color: white; }
+  .sinks  { background: linear-gradient(135deg, #fb923c, #f43f5e); color: white; }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 36px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 12px; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, #38bdf8, #818cf8, #6ee7b7);
+    border-radius: 3px;
+  }
+  .t-item {
+    position: relative;
+    margin-bottom: 32px;
+    animation: fadeLeft 0.6s ease both;
+  }
+  .t-dot {
+    position: absolute;
+    left: -30px; top: 6px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    border: 3px solid white;
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.3);
+  }
+  .t-year {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--ocean);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .t-item h4 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .t-item p  { font-size: 0.9rem; color: var(--light-text); line-height: 1.6; }
+
+  /* EXAMPLES */
+  .example-card {
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.8);
+    border: 1px solid rgba(56,189,248,0.2);
+    box-shadow: 0 4px 20px rgba(56,189,248,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .example-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 40px rgba(56,189,248,0.18);
+  }
+  .example-header {
+    padding: 24px;
+    text-align: center;
+    font-size: 3rem;
+  }
+  .example-body { padding: 0 20px 20px; }
+  .example-body h4 { font-size: 1rem; font-weight: 800; color: var(--deep); margin-bottom: 8px; }
+  .example-body p  { font-size: 0.88rem; color: var(--light-text); line-height: 1.6; }
+
+
+  .btn {
+    padding: 12px 28px;
+    border-radius: 30px;
+    border: none;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #38bdf8, #0369a1);
+    color: white;
+    box-shadow: 0 4px 14px rgba(56,189,248,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(56,189,248,0.4); }
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--ocean);
+    color: var(--ocean);
+  }
+  .btn-outline:hover { background: var(--ocean); color: white; }
+
+  /* EUREKA */
+  .eureka-box {
+    background: linear-gradient(135deg, #fef3c7, #fff7ed, #fce7f3);
+    border-radius: 24px;
+    padding: 50px 40px;
+    text-align: center;
+    border: 2px solid rgba(251,191,36,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .eureka-box .big { font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 900; color: #92400e; margin-bottom: 16px; }
+  .eureka-box p { color: #78350f; font-size: 0.95rem; line-height: 1.7; max-width: 600px; margin: 0 auto; }
+  .star {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: starFloat 3s ease-in-out infinite;
+  }
+  @keyframes starFloat { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-12px) rotate(20deg)} }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--light-text);
+    font-size: 0.85rem;
+    border-top: 1px solid rgba(56,189,248,0.15);
+    background: rgba(224,244,255,0.5);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(20px)}  to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeLeft { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* WAVE DIVIDER */
+  .wave { display: block; width: 100%; }
+
+  /* HIGHLIGHT */
+  .highlight {
+    background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(110,231,183,0.12));
+    border-left: 4px solid var(--ocean);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 1rem;
+    color: var(--deep);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  /* SCORE */
+  #score-display {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ocean);
+    margin-left: auto;
+  }
+</style>
+</head>
+<body>
+
+<!-- Animated bubbles -->
+<div class="bubbles" id="bubbles"></div>
+
+<!-- Navigation -->
+<nav>
+  <a href="#hero">🏛️ მთავარი</a>
+  <a href="#what">📖 კანონი</a>
+  <a href="#formula">🔢 ფორმულა</a>
+  <a href="#demo">🧪 ექსპერიმენტი</a>
+  <a href="#examples">🌊 მაგალითები</a>
+  <a href="#history">📜 ისტორია</a>
+
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <div class="hero-badge">🔬 ფიზიკა · მე-7 კლასი</div>
+  <div class="portrait-ring">🏛️</div>
+  <h1>არქიმედეს<br>კანონი</h1>
+  <p class="hero-subtitle">
+    ძვ. წ. 287–212 წ. — სირაკუზელი მეცნიერის უდიდესი აღმოჩენა,<br>
+    რომელიც დღემდე ახსნის — რატომ ცურავს გემი და ტივტივებს ბუშტი!
+  </p>
+  <div class="scroll-hint">
+    <span>ქვემოთ გადაახვიე</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</div>
+
+<!-- WHAT IS IT -->
+<section id="what">
+  <div class="section-label reveal">კანონის არსი</div>
+  <h2 class="section-title reveal">რა არის არქიმედეს კანონი?</h2>
+
+  <div class="card reveal">
+    <div class="card-icon">💧</div>
+    <h3>კანონის განმარტება</h3>
+    <p>
+      <strong>სითხეში (ან გაზში) ჩაძირულ სხეულზე მოქმედებს ამომგდები ძალა</strong>, 
+      რომელიც ტოლია ამ სხეულის მიერ განდევნილი სითხის (ან გაზის) წონის.
+      ეს ძალა ყოველთვის <strong>ვერტიკალურად ზემოთ</strong> არის მიმართული.
+    </p>
+    <div class="highlight">
+      🎯 მარტივად: სხეული სითხეში „ამომდინარე" ძალას გრძნობს — ეს არის <em>ამომგდები ძალა</em> (ან არქიმედეს ძალა).
+    </div>
+  </div>
+
+  <div class="grid-2 reveal">
+    <div class="card">
+      <div class="card-icon">⬆️</div>
+      <h3>ამომგდები ძალა</h3>
+      <p>სითხე ყოველი მხრიდან აქვს წნევა. ქვემოდან წნევა <strong>მეტია</strong> ვიდრე ზემოდან — ეს სხვაობა ქმნის ამომგდებ ძალას.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔄</div>
+      <h3>განდევნილი სითხე</h3>
+      <p>სხეული სითხეში რომ ჩაგდებ, სითხე "გვერდზე იხრება" — ეს განდევნილი სითხე განსაზღვრავს ამომგდები ძალის სიდიდეს.</p>
+    </div>
+  </div>
+
+  <div class="grid-3 reveal" style="margin-top:20px">
+    <div class="card" style="background: linear-gradient(135deg, rgba(110,231,183,0.2), rgba(56,189,248,0.1))">
+      <div class="card-icon">🚢</div>
+      <h3>ცურვა</h3>
+      <p>ამომგდები ძალა > სხეულის წონა</p>
+    </div>
+    <div class="card" style="background: linear-gradient(135deg, rgba(196,181,253,0.2), rgba(56,189,248,0.1))">
+      <div class="card-icon">⚖️</div>
+      <h3>წონასწორობა</h3>
+      <p>ამომგდები ძალა = სხეულის წონა</p>
+    </div>
+    <div class="card" style="background: linear-gradient(135deg, rgba(253,164,175,0.2), rgba(251,146,60,0.1))">
+      <div class="card-icon">🪨</div>
+      <h3>დაძირვა</h3>
+      <p>ამომგდები ძალა < სხეულის წონა</p>
+    </div>
+  </div>
+</section>
+
+<!-- FORMULA -->
+<section id="formula">
+  <div class="section-label reveal">მათემატიკა</div>
+  <h2 class="section-title reveal">ფორმულა</h2>
+
+  <div class="formula-box reveal">
+    <div class="formula-label">არქიმედეს კანონის ფორმულა</div>
+    <div class="formula-main">F<sub style="font-size:0.6em">ა</sub> = ρ · g · V</div>
+    <div class="formula-vars">
+      <div class="formula-var">
+        <span>F<sub>ა</sub></span>
+        ამომგდები ძალა (ნ)
+      </div>
+      <div class="formula-var">
+        <span>ρ</span>
+        სითხის სიმკვრივე (კგ/მ³)
+      </div>
+      <div class="formula-var">
+        <span>g</span>
+        9.8 მ/წ²
+      </div>
+      <div class="formula-var">
+        <span>V</span>
+        განდევნილი სითხის მოცულობა (მ³)
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal">
+    <div class="card-icon">📝</div>
+    <h3>ამოხსნის მაგალითი</h3>
+    <p>
+      ლოდი 0.002 მ³ მოცულობის მდინარის წყალში ჩაძირეს (ρ = 1000 კგ/მ³). 
+      ამომგდები ძალა = <strong>1000 × 9.8 × 0.002 = 19.6 ნ</strong>
+    </p>
+    <div class="highlight" style="margin-top:14px">
+      💡 ეს ნიშნავს, რომ ლოდი წყალში <strong>19.6 ნიუტონით</strong> "მსუბუქია" ვიდრე ჰაერში!
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE DEMO -->
+<section id="demo">
+  <div class="section-label reveal">ინტერაქტიური</div>
+  <h2 class="section-title reveal">🧪 ექსპერიმენტი — სცადე თვითონ!</h2>
+
+  <div class="demo-box reveal">
+    <div class="demo-title">შეცვალე პარამეტრები და ნახე შედეგი</div>
+
+    <!-- SVG Tank -->
+    <div class="tank">
+      <svg class="tank-svg" viewBox="0 0 280 200" id="tankSvg">
+        <!-- Water -->
+        <rect x="20" y="80" width="240" height="110" rx="4" fill="url(#waterGrad)" opacity="0.85"/>
+        <defs>
+          <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7dd3fc"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+          <linearGradient id="objGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <!-- Tank outline -->
+        <rect x="20" y="20" width="240" height="170" rx="8" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <!-- Wave lines -->
+        <path d="M20 80 Q60 74 100 80 Q140 86 180 80 Q220 74 260 80" fill="none" stroke="white" stroke-width="1.5" opacity="0.6"/>
+        <!-- Object -->
+        <rect id="obj" x="110" y="60" width="60" height="60" rx="8" fill="url(#objGrad)"/>
+        <!-- Force arrow up -->
+        <g id="arrowUp" opacity="0">
+          <line x1="140" y1="60" x2="140" y2="30" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="140,20 133,35 147,35" fill="#10b981"/>
+          <text x="148" y="40" fill="#10b981" font-size="10" font-weight="700">Fა</text>
+        </g>
+        <!-- Force arrow down -->
+        <g id="arrowDown">
+          <line x1="140" y1="125" x2="140" y2="155" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="140,165 133,150 147,150" fill="#f43f5e"/>
+          <text x="148" y="160" fill="#f43f5e" font-size="10" font-weight="700">წონა</text>
+        </g>
+        <!-- Labels -->
+        <text x="140" y="14" fill="#0369a1" font-size="10" font-weight="700" text-anchor="middle">სითხე</text>
+      </svg>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label>🧊 სხეულის სიმკვრივე</label>
+        <input type="range" id="rhoObj" min="200" max="3000" value="800" step="50">
+        <div class="val" id="rhoObjVal">800 კგ/მ³</div>
+      </div>
+      <div class="control-group">
+        <label>💧 სითხის სიმკვრივე</label>
+        <input type="range" id="rhoLiq" min="800" max="2000" value="1000" step="50">
+        <div class="val" id="rhoLiqVal">1000 კგ/მ³ (წყალი)</div>
+      </div>
+      <div class="control-group">
+        <label>📦 მოცულობა (სმ³)</label>
+        <input type="range" id="vol" min="50" max="1000" value="300" step="50">
+        <div class="val" id="volVal">300 სმ³</div>
+      </div>
+      <div class="control-group">
+        <label>📏 ჩაძირვის სიღრმე (%)</label>
+        <input type="range" id="depth" min="10" max="100" value="100" step="5">
+        <div class="val" id="depthVal">100%</div>
+      </div>
+    </div>
+
+    <div class="result-bar">
+      <div class="result-item">
+        <div class="r-label">ამომგდები ძალა</div>
+        <div class="r-val" id="rFa">—</div>
+      </div>
+      <div class="result-item">
+        <div class="r-label">სხეულის წონა</div>
+        <div class="r-val" id="rW">—</div>
+      </div>
+      <div class="result-item">
+        <div class="r-label">შედეგი</div>
+        <div class="status-badge floats" id="rStatus">ცურავს 🚢</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXAMPLES -->
+<section id="examples">
+  <div class="section-label reveal">გამოყენება</div>
+  <h2 class="section-title reveal">რეალური მაგალითები</h2>
+
+  <div class="grid-3 reveal">
+    <div class="example-card">
+      <div class="example-header" style="background:linear-gradient(135deg,#e0f7ff,#bfdbfe)">🚢</div>
+      <div class="example-body">
+        <h4>გემი</h4>
+        <p>მეტალის გემი ცურავს, რადგან მისი <strong>საშუალო სიმკვრივე</strong> (სხეული + ჰაერი შიგნით) წყლის სიმკვრივეზე <strong>ნაკლებია</strong>. გემი ბევრ წყალს განდევნის.</p>
+      </div>
+    </div>
+    <div class="example-card">
+      <div class="example-header" style="background:linear-gradient(135deg,#fef9c3,#fed7aa)">🎈</div>
+      <div class="example-body">
+        <h4>ჰელიუმის ბუშტი</h4>
+        <p>ჰელიუმი <strong>ჰაერზე მსუბუქია</strong>. ამიტომ ბუშტი ცაში მიფრინავს — ჰაერის ამომგდები ძალა > ბუშტის წონა.</p>
+      </div>
+    </div>
+    <div class="example-card">
+      <div class="example-header" style="background:linear-gradient(135deg,#fce7f3,#ede9fe)">🤿</div>
+      <div class="example-body">
+        <h4>წყალქვეშა ნავი</h4>
+        <p>ბალასტის ავზებს წყლით ავსებს ან ცარიელს ხდის, რათა <strong>სიმკვრივე შეცვალოს</strong> და ჩაიძიროს ან ამოვიდეს.</p>
+      </div>
+    </div>
+    <div class="example-card">
+      <div class="example-header" style="background:linear-gradient(135deg,#dcfce7,#d1fae5)">🐟</div>
+      <div class="example-body">
+        <h4>თევზი</h4>
+        <p>თევზს <strong>საცურაო ბუშტი</strong> აქვს — მასში გაზის რაოდენობას ცვლის, სიმკვრივეს არეგულირებს და სასურველ სიღრმეზე ჩერდება.</p>
+      </div>
+    </div>
+    <div class="example-card">
+      <div class="example-header" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">🧊</div>
+      <div class="example-body">
+        <h4>ყინული</h4>
+        <p>ყინული წყალზე <strong>10% მსუბუქია</strong>, ამიტომ ცურავს. სწორედ ამიტომ აისბერგის 90% წყლის ქვეშ იმალება!</p>
+      </div>
+    </div>
+    <div class="example-card">
+      <div class="example-header" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe)">🫁</div>
+      <div class="example-body">
+        <h4>ადამიანი</h4>
+        <p>ადამიანის სხეულის სიმკვრივე წყალთან <strong>თითქმის ტოლია</strong>. სუნთქვა გვეხმარება — ფილტვებში ჰაერი სიმკვრივეს ამცირებს.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EUREKA -->
+<section>
+  <div class="eureka-box reveal">
+    <div class="star" style="top:10%;left:8%;animation-delay:0s">⭐</div>
+    <div class="star" style="top:20%;right:10%;animation-delay:1s">✨</div>
+    <div class="star" style="bottom:15%;left:15%;animation-delay:2s">🌟</div>
+    <div class="star" style="bottom:10%;right:8%;animation-delay:0.5s">⭐</div>
+    <div class="big">🛁 "ევრიკა!" — "ნახეს!"</div>
+    <p>
+      არქიმედემ აღმოჩენა სააბაზანო ვანაში გააკეთა. სიცილიის მეფე ჰიერონ II-ს სურდა გაეგო, 
+      ოქროს გვირგვინი სუფთა ოქროსგან იყო გაკეთებული თუ ვერცხლი ჰქონდა შერეული. 
+      არქიმედე რომ ვანაში ჩავიდა, შენიშნა, რომ წყალი გადმოვიდა — და გაიგო, 
+      <strong>განდევნილი წყლის მოცულობა = სხეულის მოცულობა</strong>. 
+      მან ამ მეთოდით გვირგვინის სიმკვრივე გამოთვალა — და თაღლითობა გამოააშკარავა!
+    </p>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history">
+  <div class="section-label reveal">ბიოგრაფია</div>
+  <h2 class="section-title reveal">არქიმედეს ცხოვრება</h2>
+
+  <div class="timeline reveal">
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-year">ძვ. წ. 287</div>
+      <h4>დაბადება</h4>
+      <p>არქიმედე დაიბადა სიცილიის კუნძულზე, ქალაქ სირაკუზში. მისი მამა ფეიდიასი ასტრონომი იყო.</p>
+    </div>
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-year">ძვ. წ. 250-ე</div>
+      <h4>ალექსანდრიაში სწავლა</h4>
+      <p>ეგვიპტეში, მსოფლიოს უდიდეს ბიბლიოთეკაში ჩაიდო სწავლის საფუძვლები და გაიცნო დიდი მეცნიერები.</p>
+    </div>
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-year">ძვ. წ. ~250</div>
+      <h4>"ევრიკა!" — სააბაზანო ვანაში</h4>
+      <p>ამომგდები ძალის კანონის დიდი აღმოჩენა. სიხარულით ქუჩაში გავარდა ტანსაცმლის გარეშე!</p>
+    </div>
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-year">ძვ. წ. 240-ე</div>
+      <h4>სხვა გამოგონებები</h4>
+      <p>ბერკეტის კანონი, ხრახნი (არქიმედეს ხრახნი), კატაპულტა, მრავალი მათემატიკური თეორია.</p>
+    </div>
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-year">ძვ. წ. 212</div>
+      <h4>გარდაცვალება</h4>
+      <p>სირაკუზი რომაელებმა დაიპყრეს. ლეგენდის თანახმად, გეომეტრიული ნახაზზე იყო გართული, როდესაც მოკლეს.</p>
+    </div>
+  </div>
+</section>
+
+
+
+<footer>
+  <p>🏛️ <strong>არქიმედეს კანონი</strong> · ფიზიკის გაკვეთილი · © 2024</p>
+  <p style="margin-top:8px; opacity:0.7">ძვ.წ. 287–212 · სირაკუზი, სიცილია</p>
+</footer>
+
+<script>
+// ---- BUBBLES ----
+const bubblesEl = document.getElementById('bubbles');
+for(let i=0;i<18;i++){
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  const size = 20 + Math.random()*60;
+  b.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random()*100}%;
+    animation-duration:${8+Math.random()*14}s;
+    animation-delay:${Math.random()*10}s;
+  `;
+  bubblesEl.appendChild(b);
+}
+
+// ---- REVEAL ON SCROLL ----
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+},{threshold:0.1});
+revealEls.forEach(el=>obs.observe(el));
+
+// ---- DEMO ----
+const rhoObj = document.getElementById('rhoObj');
+const rhoLiq = document.getElementById('rhoLiq');
+const vol    = document.getElementById('vol');
+const depth  = document.getElementById('depth');
+const obj    = document.getElementById('obj');
+const arrowUp= document.getElementById('arrowUp');
+
+function getLiqName(r){
+  if(r<=800) return 'ნავთი';
+  if(r<=1000) return 'წყალი';
+  if(r<=1025) return 'ზღვის წყალი';
+  if(r<=1200) return 'სიფუ';
+  return 'ვერცხლისწყალი';
+}
+
+function updateDemo(){
+  const ro = +rhoObj.value, rl = +rhoLiq.value, v = +vol.value/1e6, d = +depth.value/100;
+  document.getElementById('rhoObjVal').textContent = ro+' კგ/მ³';
+  document.getElementById('rhoLiqVal').textContent = rl+' კგ/მ³ ('+getLiqName(rl)+')';
+  document.getElementById('volVal').textContent = vol.value+' სმ³';
+  document.getElementById('depthVal').textContent = depth.value+'%';
+
+  const Fa = rl*9.8*v*d;
+  const W  = ro*9.8*v;
+  document.getElementById('rFa').textContent = Fa.toFixed(2)+' ნ';
+  document.getElementById('rW').textContent  = W.toFixed(2)+' ნ';
+
+  const st = document.getElementById('rStatus');
+  const floats = Fa >= W;
+  st.textContent = floats ? 'ცურავს 🚢' : 'ძირს 🪨';
+  st.className = 'status-badge '+(floats?'floats':'sinks');
+
+  // animate SVG object
+  const submerged = d; // 0..1
+  const objY = floats ? 60 - (1-submerged)*30 : 100;
+  obj.setAttribute('y', objY);
+  arrowUp.setAttribute('opacity', submerged > 0.1 ? '1' : '0');
+}
+
+[rhoObj,rhoLiq,vol,depth].forEach(el=>el.addEventListener('input',updateDemo));
+updateDemo();
+
+
+</script>
+</body>
+</html>
